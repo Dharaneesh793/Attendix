@@ -1,12 +1,33 @@
 import React, { useState } from 'react';
-import { Lock, Mail, Sun, Moon, ShieldCheck } from 'lucide-react';
+import {
+  Lock,
+  Mail,
+  Sun,
+  Moon,
+  ShieldCheck,
+  Briefcase,
+  GraduationCap,
+} from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export default function LoginScreen() {
-  const { login, admin, theme, toggleTheme } = useApp();
-  const [email, setEmail] = useState(admin.email);
-  const [password, setPassword] = useState(admin.password);
+  const { login, admin, students, theme, toggleTheme } = useApp();
+  const [loginRole, setLoginRole] = useState('staff');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+
+  const demoStudent = students[0] || {
+    email: 'aarav.sharma@attendix.edu',
+    password: 'student123',
+  };
+
+  const handleRoleSwitch = (nextRole) => {
+    setLoginRole(nextRole);
+    setEmail('');
+    setPassword('');
+    setError('');
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -15,15 +36,22 @@ export default function LoginScreen() {
       setError('Please enter both email and password.');
       return;
     }
-    const res = login(email, password);
+    const res = login(email, password, loginRole);
     if (!res.ok) setError(res.error);
   };
 
   const fillDemo = () => {
-    setEmail(admin.email);
-    setPassword(admin.password);
+    if (loginRole === 'staff') {
+      setEmail(admin.email);
+      setPassword(admin.password);
+    } else {
+      setEmail(demoStudent.email);
+      setPassword(demoStudent.password || 'student123');
+    }
     setError('');
   };
+
+  const isStaff = loginRole === 'staff';
 
   return (
     <div className="login-page">
@@ -46,16 +74,51 @@ export default function LoginScreen() {
           <div className="brand-subtitle" style={{ fontSize: 11, marginBottom: 14 }}>
             SMART CAMPUS
           </div>
-          <h1 style={{ margin: 0, fontSize: 21, fontWeight: 700 }}>Admin Portal Login</h1>
+          <h1 style={{ margin: 0, fontSize: 21, fontWeight: 700 }}>
+            {isStaff ? 'Staff Portal Login' : 'Student Portal Login'}
+          </h1>
           <p style={{ margin: '6px 0 0', fontSize: 13.5, color: 'var(--text-muted)' }}>
-            Sign in to manage campus students, attendance, and analytics
+            {isStaff
+              ? 'Sign in with your staff email and password to manage campus attendance'
+              : 'Sign in with your student email and password to view your attendance'}
           </p>
+        </div>
+
+        {/* Separate Staff & Student Role Selector */}
+        <div
+          className="segmented"
+          role="tablist"
+          aria-label="Login Portal Type"
+          style={{ width: '100%', display: 'grid', gridTemplateColumns: '1fr 1fr', marginBottom: 18 }}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isStaff}
+            className={`segmented-btn ${isStaff ? 'active' : ''}`}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '9px 12px' }}
+            onClick={() => handleRoleSwitch('staff')}
+          >
+            <Briefcase size={15} />
+            <span>Staff Login</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isStaff}
+            className={`segmented-btn ${!isStaff ? 'active' : ''}`}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '9px 12px' }}
+            onClick={() => handleRoleSwitch('student')}
+          >
+            <GraduationCap size={15} />
+            <span>Student Login</span>
+          </button>
         </div>
 
         <form className="login-form" onSubmit={handleSubmit}>
           <div className="form-group">
             <label className="form-label" htmlFor="login-email">
-              Admin Email
+              {isStaff ? 'Staff Email' : 'Student Email'}
             </label>
             <div className="input-wrap">
               <Mail size={16} className="input-icon" />
@@ -66,7 +129,7 @@ export default function LoginScreen() {
                 style={{ width: '100%' }}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@attendix.edu"
+                placeholder={isStaff ? 'staff@attendix.edu' : 'aarav.sharma@attendix.edu'}
                 autoComplete="email"
               />
             </div>
@@ -74,7 +137,7 @@ export default function LoginScreen() {
 
           <div className="form-group">
             <label className="form-label" htmlFor="login-password">
-              Password
+              {isStaff ? 'Staff Password' : 'Student Password'}
             </label>
             <div className="input-wrap">
               <Lock size={16} className="input-icon" />
@@ -85,7 +148,7 @@ export default function LoginScreen() {
                 style={{ width: '100%' }}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
+                placeholder={isStaff ? 'Enter staff password' : 'Enter student password'}
                 autoComplete="current-password"
               />
             </div>
@@ -99,15 +162,19 @@ export default function LoginScreen() {
             style={{ width: '100%', padding: '11px 16px', marginTop: 4 }}
           >
             <ShieldCheck size={17} />
-            <span>Sign In</span>
+            <span>{isStaff ? 'Sign In as Staff' : 'Sign In as Student'}</span>
           </button>
         </form>
 
         <div className="demo-hint">
-          <div>
-            <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>Demo Admin Account</div>
-            <div className="mono" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {admin.email} / {admin.password}
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>
+              {isStaff ? 'Demo Staff Account' : 'Demo Student Account'}
+            </div>
+            <div className="mono" style={{ fontSize: 11.5, marginTop: 2, wordBreak: 'break-all' }}>
+              {isStaff
+                ? `${admin.email} / ${admin.password}`
+                : `${demoStudent.email} / ${demoStudent.password || 'student123'}`}
             </div>
           </div>
           <button type="button" className="btn btn-ghost btn-sm" onClick={fillDemo}>

@@ -18,6 +18,7 @@ export default function StudentModal({ isOpen, onClose, editingStudent = null })
     id: '',
     name: '',
     email: '',
+    password: 'student123',
     department: DEPARTMENTS[0],
     year: YEARS[0],
     phone: '',
@@ -32,6 +33,7 @@ export default function StudentModal({ isOpen, onClose, editingStudent = null })
         id: editingStudent.id,
         name: editingStudent.name,
         email: editingStudent.email,
+        password: editingStudent.password || 'student123',
         department: editingStudent.department,
         year: editingStudent.year || YEARS[0],
         phone: editingStudent.phone || '',
@@ -41,6 +43,7 @@ export default function StudentModal({ isOpen, onClose, editingStudent = null })
         id: buildNextId(),
         name: '',
         email: '',
+        password: 'student123',
         department: DEPARTMENTS[0],
         year: YEARS[0],
         phone: '',
@@ -153,14 +156,27 @@ export default function StudentModal({ isOpen, onClose, editingStudent = null })
             </div>
           </div>
 
-          <div className="form-group">
-            <label className="form-label">Contact Number</label>
-            <input
-              className="input"
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              placeholder="+91 98401 00000"
-            />
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div className="form-group">
+              <label className="form-label">Contact Number</label>
+              <input
+                className="input"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                placeholder="+91 98401 00000"
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Student Portal Password</label>
+              <input
+                type="password"
+                className="input"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                placeholder="student123"
+              />
+            </div>
           </div>
 
           {error && <div className="form-error">{error}</div>}

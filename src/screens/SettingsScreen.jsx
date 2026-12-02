@@ -127,7 +127,7 @@ export default function SettingsScreen() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <UserCheck size={18} color="var(--primary)" />
               <div>
-                <h2 className="card-title">Admin Profile</h2>
+                <h2 className="card-title">Staff / Admin Profile</h2>
                 <p className="card-subtitle">Displayed across the sidebar and exported reports</p>
               </div>
             </div>
@@ -144,7 +144,7 @@ export default function SettingsScreen() {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Admin Email</label>
+              <label className="form-label">Staff Email</label>
               <input
                 type="email"
                 className="input"

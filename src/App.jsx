@@ -9,9 +9,11 @@ import StudentsScreen from './screens/StudentsScreen';
 import AttendanceScreen from './screens/AttendanceScreen';
 import ReportsScreen from './screens/ReportsScreen';
 import SettingsScreen from './screens/SettingsScreen';
+import StudentDashboardScreen from './screens/StudentDashboardScreen';
+import StudentProfileScreen from './screens/StudentProfileScreen';
 
 function AppShell() {
-  const { isAuthenticated, activeScreen } = useApp();
+  const { isAuthenticated, authRole, activeScreen } = useApp();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   if (!isAuthenticated) {
@@ -24,6 +26,14 @@ function AppShell() {
   }
 
   const renderScreen = () => {
+    if (authRole === 'student') {
+      return activeScreen === 'student-profile' ? (
+        <StudentProfileScreen />
+      ) : (
+        <StudentDashboardScreen />
+      );
+    }
+
     switch (activeScreen) {
       case 'dashboard':
         return <DashboardScreen />;

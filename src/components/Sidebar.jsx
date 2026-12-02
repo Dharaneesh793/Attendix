@@ -9,21 +9,29 @@ import {
   Sun,
   Moon,
   X,
+  UserCircle2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { getStudentStats } from '../utils/attendanceUtils';
 
-const WORKSPACE_NAV = [
+const STAFF_WORKSPACE_NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
   { id: 'students', label: 'Students', icon: Users },
   { id: 'attendance', label: 'Attendance', icon: CheckSquare },
   { id: 'reports', label: 'Reports', icon: FileBarChart2 },
 ];
 
+const STUDENT_NAV = [
+  { id: 'student-dashboard', label: 'My Attendance', icon: LayoutGrid },
+  { id: 'student-profile', label: 'My Profile', icon: UserCircle2 },
+];
+
 export default function Sidebar({ isOpen, onClose }) {
   const {
     activeScreen,
     setActiveScreen,
+    authRole,
+    currentStudent,
     admin,
     theme,
     toggleTheme,
@@ -32,11 +40,18 @@ export default function Sidebar({ isOpen, onClose }) {
     attendance,
   } = useApp();
 
+  const isStudent = authRole === 'student' && currentStudent;
+
   const lowCount = students.filter(
     (s) => getStudentStats(s.id, attendance, null, admin.lowAttendanceThreshold).isLow
   ).length;
 
-  const initials = admin.name
+  const profileName = isStudent ? currentStudent.name : admin.name;
+  const profileSub = isStudent
+    ? `${currentStudent.id} · ${currentStudent.department}`
+    : admin.role || 'Staff / Administrator';
+
+  const initials = profileName
     .split(' ')
     .filter(Boolean)
     .slice(0, 2)
@@ -73,57 +88,84 @@ export default function Sidebar({ isOpen, onClose }) {
         </div>
 
         <nav className="sidebar-nav" aria-label="Primary Navigation">
-          <div>
-            <div className="nav-section-label">WORKSPACE</div>
-            <div className="nav-list">
-              {WORKSPACE_NAV.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeScreen === item.id;
-                return (
+          {isStudent ? (
+            <div>
+              <div className="nav-section-label">STUDENT PORTAL</div>
+              <div className="nav-list">
+                {STUDENT_NAV.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeScreen === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`nav-item ${isActive ? 'active' : ''}`}
+                      onClick={() => handleNav(item.id)}
+                    >
+                      <span className="nav-item-left">
+                        <Icon size={18} />
+                        <span>{item.label}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <>
+              <div>
+                <div className="nav-section-label">WORKSPACE</div>
+                <div className="nav-list">
+                  {STAFF_WORKSPACE_NAV.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = activeScreen === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`nav-item ${isActive ? 'active' : ''}`}
+                        onClick={() => handleNav(item.id)}
+                      >
+                        <span className="nav-item-left">
+                          <Icon size={18} />
+                          <span>{item.label}</span>
+                        </span>
+                        {item.id === 'reports' && lowCount > 0 && (
+                          <span className="nav-badge" title="Students below 75% attendance">
+                            {lowCount}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <div className="nav-section-label">PREFERENCES</div>
+                <div className="nav-list">
                   <button
-                    key={item.id}
                     type="button"
-                    className={`nav-item ${isActive ? 'active' : ''}`}
-                    onClick={() => handleNav(item.id)}
+                    className={`nav-item ${activeScreen === 'settings' ? 'active' : ''}`}
+                    onClick={() => handleNav('settings')}
                   >
                     <span className="nav-item-left">
-                      <Icon size={18} />
-                      <span>{item.label}</span>
+                      <Settings size={18} />
+                      <span>Settings</span>
                     </span>
-                    {item.id === 'reports' && lowCount > 0 && (
-                      <span className="nav-badge" title="Students below 75% attendance">
-                        {lowCount}
-                      </span>
-                    )}
                   </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div>
-            <div className="nav-section-label">PREFERENCES</div>
-            <div className="nav-list">
-              <button
-                type="button"
-                className={`nav-item ${activeScreen === 'settings' ? 'active' : ''}`}
-                onClick={() => handleNav('settings')}
-              >
-                <span className="nav-item-left">
-                  <Settings size={18} />
-                  <span>Settings</span>
-                </span>
-              </button>
-            </div>
-          </div>
+                </div>
+              </div>
+            </>
+          )}
         </nav>
 
         <div className="sidebar-footer">
           <div className="admin-profile-card">
-            <div className="admin-avatar">{initials || 'AD'}</div>
+            <div className="admin-avatar">{initials || 'AT'}</div>
             <div className="admin-meta">
-              <div className="admin-name">{admin.name}</div>
-              <div className="admin-role">{admin.role || 'Administrator'}</div>
+              <div className="admin-name">{profileName}</div>
+              <div className="admin-role">{profileSub}</div>
             </div>
           </div>
 
